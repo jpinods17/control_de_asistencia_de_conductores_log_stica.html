@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Asistencia Flota" />
+  <title>Control de Asistencia - Flota de Conductores</title>
+
+  <!-- Manifiesto dinámico PWA para permitir instalación en Android / Chrome -->
+  <link id="pwa-manifest" rel="manifest" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            ccom: {
+              orange: '#F36F11',
+              orangeHover: '#d95d08',
+              orangeLight: '#fff4ec',
+              gray: '#9EA2A2',
+            },
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Estilo personalizado para scrollbars en tablas amplias */
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+
+  <!-- Barra de Navegación Superior con Identidad CCOM -->
+  <header class="bg-white text-slate-900 border-b-2 border-[#F36F11] shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Logo C.COM y Título con Camión Naranja -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <!-- Logotipo Oficial C.COM compacto con trazos extra gruesos y redondeados estilo Eurostile Extended Bold -->
+            <div class="bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 64" class="h-6 sm:h-[26px] w-auto" role="img" aria-label="Logo C.COM">
+                <!-- 1. Primera 'c' bicolor extra gruesa y ancha (x=4..82, y=4..60, altura 56px, grosor ~18px) -->
+                <!-- Mitad superior gris (#9EA2A2) gruesa con corte curvo dinámico izquierdo -->
+                <path d="M82 4 H30 C13 4 4 12 4 27 C4 33 7 38 11 42 C14 29 21 22 35 22 H82 V4 Z" fill="#9EA2A2"/>
+                <!-- Mitad inferior naranja (#F36F11) gruesa alineada a la línea base y=60 -->
+                <path d="M4 30 C4 49 15 60 34 60 H82 V42 H35 C22 42 12 37 4 30 Z" fill="#F36F11"/>
+                <!-- Sombra/transición gris en el pliegue curvo -->
+                <path d="M4 30 C9 39 18 42 32 42 H35 C22 42 12 37 4 30 Z" fill="#9EA2A2" opacity="0.7"/>
+
+                <!-- 2. Punto '.' redondo grande en naranja (#F36F11) apoyado en la línea base y=60 (diámetro 17px) -->
+                <circle cx="101" cy="51.5" r="8.5" fill="#F36F11"/>
+
+                <!-- 3. Segunda 'c' naranja extra gruesa y ancha (x=122..200, y=4..60, grosor 18px) -->
+                <path d="M200 4 H148 C130 4 122 13 122 32 C122 51 130 60 148 60 H200 V42 H150 C142 42 140 39 140 32 C140 25 142 22 150 22 H200 V4 Z" fill="#F36F11"/>
+
+                <!-- 4. Letra 'o' naranja extra gruesa y ancha con abertura interior compacta (x=212..298, y=4..60, grosor 18px) -->
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M238 4 H272 C290 4 298 13 298 32 C298 51 290 60 272 60 H238 C220 60 212 51 212 32 C212 13 220 4 238 4 Z M240 22 C232 22 230 25 230 32 C230 39 232 42 240 42 H270 C278 42 280 39 280 32 C280 25 278 22 270 22 H240 Z" fill="#F36F11"/>
+
+                <!-- 5. Letra 'm' naranja extra gruesa y ancha (x=310..426, y=4..60, astas y barra superior de 18px) -->
+                <path d="M310 60 V4 H402 C418 4 426 12 426 27 V60 H408 V28 C408 23 405 22 399 22 H377 V60 H359 V22 H328 V60 H310 Z" fill="#F36F11"/>
+              </svg>
+            </div>
+
+            <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-slate-900">Logística & Flota</h1>
+                <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                  <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  <span id="connection-text">Conectando en tiempo real...</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón Instalar App (PWA) -->
+          <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="hidden sm:hidden items-center gap-1.5 bg-[#F36F11] hover:bg-[#d95d08] text-white text-xs font-semibold px-3 py-2 rounded-xl shadow transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Instalar
+          </button>
+        </div>
+
+        <!-- Selector de Rol (Tabs) + Botón Instalar Desktop -->
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <nav class="flex bg-slate-100 border border-slate-200 p-1 rounded-xl w-full sm:w-auto" aria-label="Selector de vista">
+            <button id="tab-driver" onclick="switchRole('driver')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all bg-[#F36F11] text-white shadow-md shadow-[#F36F11]/25">
+              <i data-lucide="truck" class="w-4 h-4"></i>
+              <span>Soy Conductor</span>
+            </button>
+            <button id="tab-manager" onclick="switchRole('manager')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+              <i data-lucide="lock" id="tab-manager-icon" class="w-4 h-4"></i>
+              <span>Jefe de Logística</span>
+            </button>
+          </nav>
+
+          <button id="btn-install-pwa-desktop" onclick="triggerInstallPWA()" class="hidden items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow transition shrink-0">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span>Instalar App</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner de ayuda para instalar en iOS / Android si no dispara prompt nativo -->
+  <div id="install-banner" class="hidden bg-blue-900 text-blue-100 border-b border-blue-800 px-4 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="smartphone" class="w-4 h-4 text-blue-300 shrink-0"></i>
+        <span><strong>Tip para conductores:</strong> Puedes instalar esta app en la pantalla de inicio de tu teléfono desde el menú de tu navegador ("Agregar a pantalla principal").</span>
+      </div>
+      <button onclick="document.getElementById('install-banner').classList.add('hidden')" class="text-blue-300 hover:text-white p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: PANEL DEL CONDUCTOR                                          -->
+    <!-- ===================================================================== -->
+    <section id="view-driver" class="space-y-6 max-w-2xl mx-auto">
+
+      <!-- Reloj en Vivo y Fecha Actual -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-[#3a1a04] text-white rounded-3xl p-6 shadow-xl border border-[#F36F11]/30 text-center">
+        <p id="live-date" class="text-orange-300 font-medium text-sm sm:text-base capitalize tracking-wide">Cargando fecha...</p>
+        <div id="live-clock" class="text-4xl sm:text-6xl font-extrabold tracking-tight my-2 tabular-nums">00:00:00</div>
+        <div class="inline-flex items-center gap-2 bg-slate-800/90 border border-[#F36F11]/40 px-3.5 py-1 rounded-full text-xs text-slate-200">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#F36F11]"></i>
+          <span id="live-week-badge">Semana del mes</span>
+        </div>
+      </div>
+
+      <!-- Selección de Perfil del Conductor -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <label class="block text-sm font-bold text-slate-800 uppercase tracking-wider">
+            1. Selecciona tu Perfil de Conductor
+          </label>
+          <div class="flex items-center gap-2">
+            <button id="btn-driver-pin-config" onclick="openDriverPinSetupModal()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              <span id="driver-pin-btn-label">Configurar mi PIN</span>
+            </button>
+            <button id="btn-lock-driver-session" onclick="lockDriverSession()" class="hidden text-xs font-semibold text-slate-600 hover:text-slate-800 flex items-center gap-1 bg-slate-100 px-2.5 py-1.5 rounded-lg transition" title="Bloquear mi sesión">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Bloquear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjetas rápidas de selección de los 4 conductores -->
+        <div id="driver-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Se renderiza dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Panel de Marcaje (Llegada y Salida) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5 relative overflow-hidden">
+        <!-- Capa de bloqueo si el conductor tiene PIN activo y no se ha autenticado -->
+        <div id="driver-lock-overlay" class="hidden bg-slate-900/95 backdrop-blur-sm text-white p-6 rounded-2xl flex flex-col items-center justify-center text-center space-y-4">
+          <div class="bg-blue-600/20 border border-blue-500/40 p-3.5 rounded-2xl">
+            <i data-lucide="shield-check" class="w-8 h-8 text-blue-400"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold">Perfil Protegido con PIN</h3>
+            <p id="driver-lock-subtitle" class="text-xs text-slate-300 mt-1">Ingresa tu PIN personal de 4 dígitos para registrar llegada o salida.</p>
+          </div>
+          <form onsubmit="verifyDriverPin(event)" class="w-full max-w-xs space-y-3">
+            <input type="password" id="driver-unlock-input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required class="w-full text-center tracking-[0.75em] text-2xl font-extrabold bg-slate-800 border border-slate-600 rounded-xl py-3 px-4 text-white focus:border-blue-500 focus:outline-none" />
+            <p id="driver-unlock-error" class="hidden text-xs text-rose-400 font-semibold">PIN incorrecto. Intenta nuevamente.</p>
+            <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-sm text-white shadow-lg transition">
+              Desbloquear Perfil
+            </button>
+          </form>
+        </div>
+
+        <!-- Contenido activo de marcaje cuando el conductor está desbloqueado -->
+        <div id="driver-unlocked-content" class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Registro de Jornada Hoy</span>
+              <h2 id="selected-driver-title" class="text-xl font-bold text-slate-900">Selecciona un conductor</h2>
+              <p id="selected-driver-cedula" class="text-sm text-slate-500">Cédula: ---</p>
+            </div>
+            <div id="today-status-badge" class="self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">
+              Sin registros hoy
+            </div>
+          </div>
+
+          <!-- Estado de marcaje del día actual -->
+          <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <div class="text-center border-r border-slate-200 pr-2">
+              <span class="text-xs font-semibold text-slate-500 uppercase block">Hora de Llegada</span>
+              <span id="driver-today-in" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1 block">--:--</span>
+            </div>
+            <div class="text-center pl-2">
+              <span class="text-xs font-semibold text-slate-500 uppercase block">Hora de Salida</span>
+              <span id="driver-today-out" class="text-xl sm:text-2xl font-extrabold text-blue-600 mt-1 block">--:--</span>
+            </div>
+          </div>
+
+          <!-- Botones Táctiles Grandes para Conductor -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <button id="btn-clock-in" onclick="registerAttendance('in')" class="group relative flex flex-col items-center justify-center p-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-40 disabled:pointer-events-none">
+              <div class="bg-white/20 p-3 rounded-full mb-2 group-hover:scale-110 transition-transform">
+                <i data-lucide="log-in" class="w-8 h-8 text-white"></i>
+              </div>
+              <span class="text-lg font-extrabold tracking-wide">REGISTRAR LLEGADA</span>
+              <span class="text-xs text-emerald-100 mt-1">Entrada al turno de trabajo</span>
+            </button>
+
+            <button id="btn-clock-out" onclick="registerAttendance('out')" class="group relative flex flex-col items-center justify-center p-6 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white shadow-lg shadow-blue-600/20 transition-all disabled:opacity-40 disabled:pointer-events-none">
+              <div class="bg-white/20 p-3 rounded-full mb-2 group-hover:scale-110 transition-transform">
+                <i data-lucide="log-out" class="w-8 h-8 text-white"></i>
+              </div>
+              <span class="text-lg font-extrabold tracking-wide">REGISTRAR SALIDA</span>
+              <span class="text-xs text-blue-100 mt-1">Fin de jornada laboral</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historial Reciente de la Semana del Conductor Seleccionado -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="history" class="w-5 h-5 text-[#F36F11]"></i>
+            <span>Mis Registros de Esta Semana</span>
+          </h3>
+          <span id="driver-week-label" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Semana Actual</span>
+        </div>
+        <div id="driver-weekly-history" class="divide-y divide-slate-100">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: PANEL DEL JEFE DE LOGÍSTICA                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-manager" class="hidden space-y-6">
+
+      <!-- Barra Superior de Acciones y Filtros -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Reporte de Asistencia de Conductores</h2>
+            <p class="text-sm text-slate-500">Consulta semanal (Lunes a Viernes) sincronizada en tiempo real con los teléfonos de los conductores.</p>
+          </div>
+
+          <!-- Botones de Gestión -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openManageDriversModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+              <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+              <span>Configurar 4 Conductores</span>
+            </button>
+            <button onclick="openManagerPinModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i>
+              <span>PIN Jefe Logística</span>
+            </button>
+            <button onclick="seedDemoData()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
+              <span>Cargar Semana Ejemplo</span>
+            </button>
+            <button onclick="lockManagerSession()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition" title="Cerrar sesión de Jefe de Logística">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Salir / Bloquear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros de Mes y Semana del Mes + Botones de Exportación / Envío -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <!-- Selector de Mes -->
+          <div class="lg:col-span-3">
+            <label for="filter-month" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Mes del Reporte</label>
+            <input type="month" id="filter-month" onchange="onFilterChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none" />
+          </div>
+
+          <!-- Selector de Semana del Mes -->
+          <div class="lg:col-span-3">
+            <label for="filter-week" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Semana del Mes</label>
+            <select id="filter-week" onchange="onFilterChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none">
+              <!-- Opciones generadas dinámicamente según las semanas reales del mes -->
+            </select>
+          </div>
+
+          <!-- Botones de Envío y Descarga Directa -->
+          <div class="lg:col-span-6 flex flex-wrap sm:flex-nowrap items-center justify-start lg:justify-end gap-2.5">
+            <button onclick="exportCSV('week')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Excel / CSV Semanal</span>
+            </button>
+            <button onclick="exportCSV('month')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white shadow-sm transition">
+              <i data-lucide="calendar-range" class="w-4 h-4"></i>
+              <span>CSV Mes Completo</span>
+            </button>
+            <button onclick="sendWhatsAppReport()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-sm transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>WhatsApp</span>
+            </button>
+            <button onclick="sendEmailReport()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+              <span>Correo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Resumen Rápido de la Semana -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Conductores Activos</span>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="stat-drivers" class="text-2xl font-extrabold text-slate-900">4</span>
+            <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Flota completa</span>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Asistencias Semana</span>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="stat-checkins" class="text-2xl font-extrabold text-emerald-600">0 / 20</span>
+            <span class="text-xs font-medium text-slate-500">Jornadas Lun-Vie</span>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Salidas Completadas</span>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="stat-checkouts" class="text-2xl font-extrabold text-blue-600">0</span>
+            <span class="text-xs font-medium text-slate-500">Turnos cerrados</span>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Total Horas Flota</span>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="stat-hours" class="text-2xl font-extrabold text-slate-900">0.0 h</span>
+            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">Acumulado</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla Principal Semanal (Lunes a Viernes) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="table" class="w-5 h-5 text-blue-600"></i>
+            <h3 id="table-week-heading" class="font-bold text-slate-800 text-base">Detalle Semanal: Lunes a Viernes</h3>
+          </div>
+          <span class="text-xs text-slate-500">Desliza horizontalmente en pantallas pequeñas para ver los 5 días &rarr;</span>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse min-w-[1050px]">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-bold sticky left-0 bg-slate-900 z-10 border-r border-slate-700 min-w-[200px]">
+                  Conductor / Cédula
+                </th>
+                <th id="th-day-0" class="py-3 px-3 text-center border-r border-slate-700 min-w-[165px]">Lunes</th>
+                <th id="th-day-1" class="py-3 px-3 text-center border-r border-slate-700 min-w-[165px]">Martes</th>
+                <th id="th-day-2" class="py-3 px-3 text-center border-r border-slate-700 min-w-[165px]">Miércoles</th>
+                <th id="th-day-3" class="py-3 px-3 text-center border-r border-slate-700 min-w-[165px]">Jueves</th>
+                <th id="th-day-4" class="py-3 px-3 text-center border-r border-slate-700 min-w-[165px]">Viernes</th>
+                <th class="py-3 px-3 text-center min-w-[100px] bg-slate-800">Total Hrs</th>
+              </tr>
+            </thead>
+            <tbody id="manager-table-body" class="divide-y divide-slate-200 text-sm">
+              <!-- Filas de los 4 conductores generadas dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Vista Previa del Reporte Formateado para Copiar / Enviar -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i>
+              <span>Vista Previa del Reporte Ejecutivo (Listo para Copiar o Compartir)</span>
+            </h4>
+          </div>
+          <button onclick="copyReportText()" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copiar Texto del Reporte</span>
+          </button>
+        </div>
+        <pre id="report-preview-box" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed whitespace-pre-wrap"></pre>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ACCESO RESTRINGIDO AL JEFE DE LOGÍSTICA (PIN DE SEGURIDAD)     -->
+  <!-- ===================================================================== -->
+  <div id="modal-manager-login" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-900 p-2.5 rounded-xl text-amber-400">
+            <i data-lucide="shield-lock" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Acceso Jefe de Logística</h3>
+            <p class="text-xs text-slate-500">Área restringida solo para supervisión</p>
+          </div>
+        </div>
+        <button onclick="closeManagerLoginModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+        <span>Ingresa el PIN de seguridad de 4 a 6 dígitos para consultar reportes. <strong>PIN predeterminado: 1234</strong> (puedes cambiarlo al entrar).</span>
+      </div>
+
+      <form onsubmit="verifyManagerPin(event)" class="space-y-4">
+        <div>
+          <label for="manager-pin-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5 text-center">
+            PIN de Seguridad
+          </label>
+          <input type="password" id="manager-pin-input" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" placeholder="••••" required class="w-full text-center tracking-[0.75em] text-2xl font-extrabold bg-slate-50 border-2 border-slate-300 rounded-xl py-3.5 px-4 text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none" />
+          <p id="manager-pin-error" class="hidden text-xs text-rose-600 font-bold text-center mt-2">
+            PIN incorrecto. Acceso denegado.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="closeManagerLoginModal()" class="flex-1 py-3 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Volver
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-lg transition">
+            Ingresar al Panel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CAMBIAR PIN DEL JEFE DE LOGÍSTICA                              -->
+  <!-- ===================================================================== -->
+  <div id="modal-manager-pin-change" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-amber-500"></i>
+          <span>Cambiar PIN de Jefe de Logística</span>
+        </h3>
+        <button onclick="closeManagerPinModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">
+        Define un nuevo código numérico de 4 a 6 dígitos. Este cambio se aplicará inmediatamente en todos los dispositivos conectados.
+      </p>
+      <form onsubmit="saveNewManagerPin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nuevo PIN (4 a 6 dígitos)</label>
+          <input type="password" id="new-manager-pin" inputmode="numeric" minlength="4" maxlength="6" pattern="[0-9]{4,6}" placeholder="Ej. 2580" required class="w-full text-center tracking-[0.5em] text-xl font-extrabold rounded-xl border border-slate-300 px-3 py-2.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Confirmar Nuevo PIN</label>
+          <input type="password" id="confirm-manager-pin" inputmode="numeric" minlength="4" maxlength="6" pattern="[0-9]{4,6}" placeholder="Repite el PIN" required class="w-full text-center tracking-[0.5em] text-xl font-extrabold rounded-xl border border-slate-300 px-3 py-2.5" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeManagerPinModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white">Actualizar PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIGURAR PIN PERSONAL DEL CONDUCTOR (4 DÍGITOS)              -->
+  <!-- ===================================================================== -->
+  <div id="modal-driver-pin-setup" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+          <span>PIN Personal del Conductor</span>
+        </h3>
+        <button onclick="closeDriverPinSetupModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700">
+        Conductor: <strong id="setup-pin-driver-name">Nombre</strong><br />
+        <span class="text-slate-500">Activa un PIN de 4 dígitos para evitar que otro compañero marque entrada o salida en tu perfil.</span>
+      </div>
+      <form onsubmit="saveDriverPersonalPin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">PIN Personal (4 dígitos)</label>
+          <input type="password" id="driver-personal-pin-input" inputmode="numeric" minlength="4" maxlength="4" pattern="[0-9]{4}" placeholder="Ej. 4321" required class="w-full text-center tracking-[0.75em] text-2xl font-extrabold rounded-xl border border-slate-300 px-3 py-2.5" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btn-remove-driver-pin" onclick="removeDriverPersonalPin()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+            Quitar PIN
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="closeDriverPinSetupModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar PIN</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: EDITAR DATOS DE LOS 4 CONDUCTORES                              -->
+  <!-- ===================================================================== -->
+  <div id="modal-drivers" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="users" class="w-5 h-5 text-blue-600"></i>
+          <span>Configurar los 4 Conductores</span>
+        </h3>
+        <button onclick="closeManageDriversModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500">
+        Actualiza el <strong>Nombre y Apellido</strong> y la <strong>Cédula</strong> de cada conductor. Los cambios se sincronizarán al instante en todos los dispositivos.
+      </p>
+
+      <form id="form-drivers" onsubmit="saveDriversConfig(event)" class="space-y-4">
+        <div id="drivers-form-fields" class="space-y-4">
+          <!-- Inputs para los 4 conductores -->
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeManageDriversModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white shadow transition">
+            Guardar Conductores
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: EDITAR O CORREGIR UN MARCAJE INDIVIDUAL (JEFE DE LOGÍSTICA)    -->
+  <!-- ===================================================================== -->
+  <div id="modal-edit-entry" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Editar Registro de Asistencia</h3>
+        <button onclick="closeEditEntryModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <p><strong id="edit-entry-driver">Conductor</strong></p>
+        <p class="text-xs text-slate-500 mt-0.5">Fecha: <span id="edit-entry-date" class="font-semibold"></span></p>
+      </div>
+      <form onsubmit="saveEditedEntry(event)" class="space-y-4">
+        <input type="hidden" id="edit-entry-driver-id" />
+        <input type="hidden" id="edit-entry-date-iso" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Hora Llegada</label>
+            <input type="time" id="edit-entry-in" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Hora Salida</label>
+            <input type="time" id="edit-entry-out" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="clearEditedEntry()" class="text-xs font-semibold text-rose-600 hover:underline">
+            Limpiar día
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeEditEntryModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-500">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NOTIFICACIÓN TOAST FLOTANTE                                           -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN + FIREBASE FIRESTORE EN TIEMPO REAL              -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -------------------------------------------------------------------------
+    // 1. CONFIGURACIÓN PWA (MANIFIESTO E ÍCONO SVG INLINE)
+    // -------------------------------------------------------------------------
+    function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="110" fill="#0f172a"/><rect x="48" y="48" width="416" height="416" rx="85" fill="#2563eb"/><path d="M128 288h256v48c0 17.7-14.3 32-32 32h-16c0 26.5-21.5 48-48 48s-48-21.5-48-48h-64c0 26.5-21.5 48-48 48s-48-21.5-48-48h-16c-17.7 0-32-14.3-32-32v-48zm32-128h192l48 96H112l48-96z" fill="#ffffff"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const manifest = {
+        name: "Control de Asistencia - Conductores",
+        short_name: "Asistencia Flota",
+        description: "Registro de hora de llegada y salida de conductores y reportes de logística.",
+        start_url: window.location.href,
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#0f172a",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+    }
+    setupPWA();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btnMobile = document.getElementById('btn-install-pwa');
+      const btnDesktop = document.getElementById('btn-install-pwa-desktop');
+      if (btnMobile) { btnMobile.classList.remove('hidden'); btnMobile.classList.add('flex'); }
+      if (btnDesktop) { btnDesktop.classList.remove('hidden'); btnDesktop.classList.add('flex'); }
+    });
+
+    window.triggerInstallPWA = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('¡Aplicación instalada en tu dispositivo!', 'success');
+        }
+        deferredPrompt = null;
+      } else {
+        document.getElementById('install-banner').classList.remove('hidden');
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. ESTADO GLOBAL DE LA APLICACIÓN
+    // -------------------------------------------------------------------------
+    const DEFAULT_DRIVERS = [
+      { id: 'driver_1', name: 'Carlos Olivares', cedula: '6.423.600', unit: 'Unidad 01', pin: '' },
+      { id: 'driver_2', name: 'Tirso Lamas', cedula: '6.040.432', unit: 'Unidad 02', pin: '' },
+      { id: 'driver_3', name: 'Edgar Arroyo', cedula: '11.921.609', unit: 'Unidad 03', pin: '' },
+      { id: 'driver_4', name: 'Ramón Gómez', cedula: '14.139.904', unit: 'Unidad 04', pin: '' }
+    ];
+
+    const LEGACY_PLACEHOLDER_NAMES = [
+      'Carlos Mendoza',
+      'José Gregorio Pérez',
+      'Luis Alberto Rojas',
+      'Miguel Ángel Torres',
+      'Conductor 1',
+      'Conductor 2',
+      'Conductor 3',
+      'Conductor 4',
+      'Juan Pérez'
+    ];
+
+    const state = {
+      role: 'driver',
+      drivers: [...DEFAULT_DRIVERS],
+      selectedDriverId: 'driver_1',
+      unlockedDriverIds: {}, // Registra qué conductores desbloquearon su PIN en esta sesión
+      managerPin: '1234', // PIN predeterminado del Jefe de Logística
+      isManagerUnlocked: false, // Bloqueado por defecto hasta ingresar PIN
+      attendanceMap: {}, // Clave: `${driverId}_${YYYY-MM-DD}` -> { driverId, date, checkIn, checkOut, updatedAt }
+      selectedMonth: '', // YYYY-MM
+      selectedWeekIndex: 0, // Índice en monthWeeks
+      monthWeeks: [], // Array de semanas laborales (Lun-Vie) del mes seleccionado
+      user: null,
+      dbReady: false
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. UTILIDADES DE FECHA Y SEMANAS DEL MES (LUNES A VIERNES)
+    // -------------------------------------------------------------------------
+    function toISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatShortDate(isoDate) {
+      if (!isoDate) return '';
+      const [, m, d] = isoDate.split('-');
+      return `${d}/${m}`;
+    }
+
+    function getCurrentTimeHHMM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function calculateWorkedHours(checkIn, checkOut) {
+      if (!checkIn || !checkOut) return 0;
+      const [h1, m1] = checkIn.split(':').map(Number);
+      const [h2, m2] = checkOut.split(':').map(Number);
+      const mins = (h2 * 60 + m2) - (h1 * 60 + m1);
+      return mins > 0 ? +(mins / 60).toFixed(2) : 0;
+    }
+
+    // Genera las semanas laborales (Lunes a Viernes) pertenecientes a un mes (YYYY-MM)
+    function getWorkWeeksForMonth(yearMonth) {
+      const [year, month] = yearMonth.split('-').map(Number);
+      const firstDayOfMonth = new Date(year, month - 1, 1);
+      const lastDayOfMonth = new Date(year, month, 0);
+
+      // Encontrar el lunes de la semana donde cae el día 1 del mes
+      const dayOfWeek = firstDayOfMonth.getDay(); // 0=Dom, 1=Lun, ...
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      let currentMonday = new Date(year, month - 1, 1 + diffToMonday);
+
+      // Si el lunes cae en el mes anterior y su miércoles ya es del mes anterior, avanzamos al siguiente lunes
+      const firstWednesday = new Date(currentMonday);
+      firstWednesday.setDate(currentMonday.getDate() + 2);
+      if (firstWednesday.getMonth() !== month - 1) {
+        currentMonday.setDate(currentMonday.getDate() + 7);
+      }
+
+      const weeks = [];
+      let weekNum = 1;
+
+      while (currentMonday <= lastDayOfMonth) {
+        const days = [];
+        for (let i = 0; i < 5; i++) {
+          const d = new Date(currentMonday);
+          d.setDate(currentMonday.getDate() + i);
+          days.push(toISODate(d));
+        }
+        // Verificar que al menos el lunes o el miércoles pertenezcan al mes seleccionado
+        const midWeek = new Date(currentMonday);
+        midWeek.setDate(currentMonday.getDate() + 2);
+        if (midWeek.getMonth() === month - 1 || currentMonday.getMonth() === month - 1) {
+          weeks.push({
+            weekNumber: weekNum,
+            label: `Semana ${weekNum} (${formatShortDate(days[0])} al ${formatShortDate(days[4])})`,
+            days // [Lunes, Martes, Miércoles, Jueves, Viernes] en YYYY-MM-DD
+          });
+          weekNum++;
+        }
+        currentMonday.setDate(currentMonday.getDate() + 7);
+      }
+      return weeks;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. INICIALIZACIÓN DE FIREBASE Y SINCRONIZACIÓN EN TIEMPO REAL
+    // -------------------------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'logistica-conductores-app';
+    let db = null;
+    let auth = null;
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          updateConnectionStatus(false, 'Modo Local (Sin nube)');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Regla 3: Autenticar primero antes de cualquier consulta
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          state.user = user;
+          if (user) {
+            state.dbReady = true;
+            updateConnectionStatus(true, 'Sincronizado en tiempo real');
+            subscribeToRealtimeData();
+          }
+        });
+      } catch (err) {
+        console.error("Error inicializando Firebase:", err);
+        updateConnectionStatus(false, 'Error de conexión');
+      }
+    }
+
+    function updateConnectionStatus(connected, text) {
+      const dot = document.getElementById('connection-dot');
+      const label = document.getElementById('connection-text');
+      if (dot) {
+        dot.className = connected
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : 'w-2 h-2 rounded-full bg-rose-400';
+      }
+      if (label) label.textContent = text;
+    }
+
+    function subscribeToRealtimeData() {
+      if (!db || !state.user) return;
+
+      // 1. Escuchar configuración de los 4 conductores (Ruta pública compartida)
+      const driversDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'drivers_list');
+      onSnapshot(driversDocRef, (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length === 4) {
+          let needsMigration = false;
+          state.drivers = snap.data().list.map((d, i) => {
+            const isLegacy = LEGACY_PLACEHOLDER_NAMES.includes((d.name || '').trim());
+            if (isLegacy) {
+              needsMigration = true;
+              return {
+                ...DEFAULT_DRIVERS[i],
+                ...d,
+                name: DEFAULT_DRIVERS[i].name,
+                cedula: DEFAULT_DRIVERS[i].cedula
+              };
+            }
+            return {
+              ...DEFAULT_DRIVERS[i],
+              ...d
+            };
+          });
+          if (needsMigration) {
+            setDoc(driversDocRef, { list: state.drivers }).catch(() => {});
+          }
+        } else {
+          // Inicializar conductores reales por defecto en Firestore si no existen
+          setDoc(driversDocRef, { list: DEFAULT_DRIVERS }).catch(() => {});
+        }
+        renderAll();
+      }, (error) => {
+        console.error("Error leyendo conductores:", error);
+      });
+
+      // 1B. Escuchar configuración de seguridad (PIN del Jefe de Logística)
+      const securityDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'security_settings');
+      onSnapshot(securityDocRef, (snap) => {
+        if (snap.exists() && snap.data().managerPin) {
+          state.managerPin = String(snap.data().managerPin);
+        } else {
+          setDoc(securityDocRef, { managerPin: '1234' }).catch(() => {});
+        }
+      }, (error) => {
+        console.error("Error leyendo seguridad:", error);
+      });
+
+      // 2. Escuchar registros de asistencia en tiempo real
+      const attendanceColRef = collection(db, 'artifacts', appId, 'public', 'data', 'attendance_records');
+      onSnapshot(attendanceColRef, (snapshot) => {
+        const map = {};
+        snapshot.forEach((docSnap) => {
+          map[docSnap.id] = docSnap.data();
+        });
+        state.attendanceMap = map;
+        renderAll();
+      }, (error) => {
+        console.error("Error leyendo asistencias:", error);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. ACCIONES DEL CONDUCTOR (LLEGADA, SALIDA Y PIN PERSONAL)
+    // -------------------------------------------------------------------------
+    window.selectDriver = (driverId) => {
+      state.selectedDriverId = driverId;
+      document.getElementById('driver-unlock-input').value = '';
+      document.getElementById('driver-unlock-error').classList.add('hidden');
+      renderDriverView();
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    window.verifyDriverPin = (e) => {
+      e.preventDefault();
+      const driver = state.drivers.find(d => d.id === state.selectedDriverId);
+      if (!driver) return;
+
+      const entered = document.getElementById('driver-unlock-input').value.trim();
+      if (entered === String(driver.pin)) {
+        state.unlockedDriverIds[driver.id] = true;
+        document.getElementById('driver-unlock-input').value = '';
+        document.getElementById('driver-unlock-error').classList.add('hidden');
+        renderDriverView();
+        if (window.lucide) window.lucide.createIcons();
+        showToast(`Perfil desbloqueado: ${driver.name}`, 'success');
+      } else {
+        document.getElementById('driver-unlock-error').classList.remove('hidden');
+        document.getElementById('driver-unlock-input').value = '';
+        document.getElementById('driver-unlock-input').focus();
+      }
+    };
+
+    window.lockDriverSession = () => {
+      const driver = state.drivers.find(d => d.id === state.selectedDriverId);
+      if (!driver) return;
+      delete state.unlockedDriverIds[driver.id];
+      renderDriverView();
+      if (window.lucide) window.lucide.createIcons();
+      showToast('Perfil bloqueado.', 'info');
+    };
+
+    window.openDriverPinSetupModal = () => {
+      const driver = state.drivers.find(d => d.id === state.selectedDriverId);
+      if (!driver) return;
+
+      // Si ya tiene PIN y está bloqueado, exigir desbloqueo primero
+      if (driver.pin && !state.unlockedDriverIds[driver.id]) {
+        showToast('Desbloquea primero tu perfil con tu PIN actual para modificarlo.', 'error');
+        return;
+      }
+
+      document.getElementById('setup-pin-driver-name').textContent = `${driver.name} (${driver.cedula})`;
+      document.getElementById('driver-personal-pin-input').value = driver.pin || '';
+      const removeBtn = document.getElementById('btn-remove-driver-pin');
+      if (driver.pin) {
+        removeBtn.classList.remove('hidden');
+      } else {
+        removeBtn.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('modal-driver-pin-setup');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('driver-personal-pin-input').focus(), 100);
+    };
+
+    window.closeDriverPinSetupModal = () => {
+      const modal = document.getElementById('modal-driver-pin-setup');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.saveDriverPersonalPin = async (e) => {
+      e.preventDefault();
+      const newPin = document.getElementById('driver-personal-pin-input').value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        showToast('El PIN debe tener exactamente 4 dígitos numéricos.', 'error');
+        return;
+      }
+
+      const updated = state.drivers.map(d =>
+        d.id === state.selectedDriverId ? { ...d, pin: newPin } : d
+      );
+      state.drivers = updated;
+      state.unlockedDriverIds[state.selectedDriverId] = true;
+      closeDriverPinSetupModal();
+      renderAll();
+      showToast('PIN personal de 4 dígitos guardado correctamente.', 'success');
+
+      if (db && state.user) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'drivers_list'), { list: updated });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    };
+
+    window.removeDriverPersonalPin = async () => {
+      const updated = state.drivers.map(d =>
+        d.id === state.selectedDriverId ? { ...d, pin: '' } : d
+      );
+      state.drivers = updated;
+      delete state.unlockedDriverIds[state.selectedDriverId];
+      closeDriverPinSetupModal();
+      renderAll();
+      showToast('PIN personal eliminado. El perfil ahora es de acceso directo.', 'info');
+
+      if (db && state.user) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'drivers_list'), { list: updated });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    };
+
+    window.registerAttendance = async (type) => {
+      const driver = state.drivers.find(d => d.id === state.selectedDriverId);
+      if (!driver) return;
+
+      // Seguridad: impedir marcaje si tiene PIN activo y está bloqueado
+      if (driver.pin && !state.unlockedDriverIds[driver.id]) {
+        showToast('Debes desbloquear tu perfil con tu PIN de 4 dígitos.', 'error');
+        return;
+      }
+
+      const todayISO = toISODate(new Date());
+      const nowTime = getCurrentTimeHHMM();
+      const recordKey = `${driver.id}_${todayISO}`;
+      const existing = state.attendanceMap[recordKey] || {
+        driverId: driver.id,
+        date: todayISO,
+        checkIn: '',
+        checkOut: ''
+      };
+
+      if (type === 'in') {
+        existing.checkIn = nowTime;
+      } else if (type === 'out') {
+        existing.checkOut = nowTime;
+      }
+      existing.updatedAt = new Date().toISOString();
+
+      // Actualización optimista en memoria
+      state.attendanceMap[recordKey] = existing;
+      renderAll();
+
+      const actionLabel = type === 'in' ? 'LLEGADA' : 'SALIDA';
+      showToast(`✅ ${actionLabel} registrada para ${driver.name} a las ${nowTime}`, 'success');
+
+      // Guardar en Firestore
+      if (db && state.user) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'attendance_records', recordKey);
+          await setDoc(docRef, existing);
+        } catch (err) {
+          console.error("Error guardando asistencia:", err);
+          showToast('Error al sincronizar con la nube. Revisa tu conexión.', 'error');
+        }
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 6. GESTIÓN DE CONDUCTORES Y EDICIÓN DE REGISTROS (JEFE DE LOGÍSTICA)
+    // -------------------------------------------------------------------------
+    window.openManageDriversModal = () => {
+      const container = document.getElementById('drivers-form-fields');
+      container.innerHTML = state.drivers.map((drv, idx) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700">Conductor #${idx + 1}</span>
+            <span class="text-xs text-slate-400 font-medium">${drv.unit || 'Unidad 0' + (idx + 1)}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nombre y Apellido</label>
+              <input type="text" id="input-drv-name-${idx}" value="${drv.name}" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Cédula de Identidad</label>
+              <input type="text" id="input-drv-cedula-${idx}" value="${drv.cedula}" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('modal-drivers');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.openEditDriverModal = () => {
+      openManageDriversModal();
+    };
+
+    window.closeManageDriversModal = () => {
+      const modal = document.getElementById('modal-drivers');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.saveDriversConfig = async (e) => {
+      e.preventDefault();
+      const updated = state.drivers.map((drv, idx) => ({
+        ...drv,
+        name: document.getElementById(`input-drv-name-${idx}`).value.trim(),
+        cedula: document.getElementById(`input-drv-cedula-${idx}`).value.trim(),
+        pin: drv.pin || ''
+      }));
+
+      state.drivers = updated;
+      closeManageDriversModal();
+      renderAll();
+      showToast('Datos de los 4 conductores actualizados correctamente.', 'success');
+
+      if (db && state.user) {
+        try {
+          const driversDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'drivers_list');
+          await setDoc(driversDocRef, { list: updated });
+        } catch (err) {
+          console.error("Error guardando conductores:", err);
+        }
+      }
+    };
+
+    // Gestión del PIN de seguridad del Jefe de Logística
+    window.verifyManagerPin = (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('manager-pin-input').value.trim();
+      if (entered === String(state.managerPin)) {
+        state.isManagerUnlocked = true;
+        document.getElementById('manager-pin-input').value = '';
+        document.getElementById('manager-pin-error').classList.add('hidden');
+        closeManagerLoginModal();
+        activateManagerViewUI();
+        showToast('Acceso concedido al panel de Jefe de Logística.', 'success');
+      } else {
+        document.getElementById('manager-pin-error').classList.remove('hidden');
+        document.getElementById('manager-pin-input').value = '';
+        document.getElementById('manager-pin-input').focus();
+      }
+    };
+
+    window.closeManagerLoginModal = () => {
+      const modal = document.getElementById('modal-manager-login');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.lockManagerSession = () => {
+      state.isManagerUnlocked = false;
+      switchRole('driver');
+      showToast('Sesión de Jefe de Logística bloqueada.', 'info');
+    };
+
+    window.openManagerPinModal = () => {
+      document.getElementById('new-manager-pin').value = '';
+      document.getElementById('confirm-manager-pin').value = '';
+      const modal = document.getElementById('modal-manager-pin-change');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('new-manager-pin').focus(), 100);
+    };
+
+    window.closeManagerPinModal = () => {
+      const modal = document.getElementById('modal-manager-pin-change');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.saveNewManagerPin = async (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById('new-manager-pin').value.trim();
+      const p2 = document.getElementById('confirm-manager-pin').value.trim();
+
+      if (!/^\d{4,6}$/.test(p1)) {
+        showToast('El PIN debe tener entre 4 y 6 dígitos numéricos.', 'error');
+        return;
+      }
+      if (p1 !== p2) {
+        showToast('Los PIN ingresados no coinciden.', 'error');
+        return;
+      }
+
+      state.managerPin = p1;
+      closeManagerPinModal();
+      showToast('PIN del Jefe de Logística actualizado con éxito.', 'success');
+
+      if (db && state.user) {
+        try {
+          const securityDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'security_settings');
+          await setDoc(securityDocRef, { managerPin: p1 });
+        } catch (err) {
+          console.error("Error guardando nuevo PIN:", err);
+        }
+      }
+    };
+
+    // Modal para editar/corregir un día puntual desde la tabla del Jefe de Logística
+    window.openEditEntryModal = (driverId, dateISO) => {
+      const drv = state.drivers.find(d => d.id === driverId);
+      if (!drv) return;
+      const rec = state.attendanceMap[`${driverId}_${dateISO}`] || { checkIn: '', checkOut: '' };
+
+      document.getElementById('edit-entry-driver').textContent = `${drv.name} (${drv.cedula})`;
+      document.getElementById('edit-entry-date').textContent = formatDisplayDate(dateISO);
+      document.getElementById('edit-entry-driver-id').value = driverId;
+      document.getElementById('edit-entry-date-iso').value = dateISO;
+      document.getElementById('edit-entry-in').value = rec.checkIn || '';
+      document.getElementById('edit-entry-out').value = rec.checkOut || '';
+
+      const modal = document.getElementById('modal-edit-entry');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeEditEntryModal = () => {
+      const modal = document.getElementById('modal-edit-entry');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.saveEditedEntry = async (e) => {
+      e.preventDefault();
+      const driverId = document.getElementById('edit-entry-driver-id').value;
+      const dateISO = document.getElementById('edit-entry-date-iso').value;
+      const checkIn = document.getElementById('edit-entry-in').value;
+      const checkOut = document.getElementById('edit-entry-out').value;
+      const recordKey = `${driverId}_${dateISO}`;
+
+      const payload = {
+        driverId,
+        date: dateISO,
+        checkIn,
+        checkOut,
+        updatedAt: new Date().toISOString()
+      };
+
+      state.attendanceMap[recordKey] = payload;
+      closeEditEntryModal();
+      renderAll();
+      showToast('Registro actualizado por Logística.', 'success');
+
+      if (db && state.user) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'attendance_records', recordKey), payload);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    };
+
+    window.clearEditedEntry = async () => {
+      document.getElementById('edit-entry-in').value = '';
+      document.getElementById('edit-entry-out').value = '';
+    };
+
+    // Cargar datos de demostración en la semana actualmente seleccionada
+    window.seedDemoData = async () => {
+      const currentWeek = state.monthWeeks[state.selectedWeekIndex];
+      if (!currentWeek) return;
+
+      const sampleSchedules = [
+        { in: '07:02', out: '16:05' },
+        { in: '06:55', out: '16:12' },
+        { in: '07:10', out: '16:30' },
+        { in: '06:58', out: '16:00' },
+        { in: '07:05', out: '15:50' }
+      ];
+
+      const writes = [];
+      state.drivers.forEach((drv, dIdx) => {
+        currentWeek.days.forEach((dateISO, dayIdx) => {
+          const base = sampleSchedules[(dIdx + dayIdx) % sampleSchedules.length];
+          const recordKey = `${drv.id}_${dateISO}`;
+          const payload = {
+            driverId: drv.id,
+            date: dateISO,
+            checkIn: base.in,
+            checkOut: base.out,
+            updatedAt: new Date().toISOString()
+          };
+          state.attendanceMap[recordKey] = payload;
+          if (db && state.user) {
+            writes.push(setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'attendance_records', recordKey), payload));
+          }
+        });
+      });
+
+      renderAll();
+      showToast('Datos de ejemplo cargados para esta semana (Lun-Vie).', 'success');
+      if (writes.length) {
+        await Promise.all(writes).catch(err => console.error(err));
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 7. REPORTES: EXCEL/CSV, WHATSAPP, CORREO Y TEXTO PLANO
+    // -------------------------------------------------------------------------
+    function buildWeeklyPlainTextReport() {
+      const currentWeek = state.monthWeeks[state.selectedWeekIndex];
+      if (!currentWeek) return '';
+
+      const monthName = document.getElementById('filter-month').value;
+      const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+      let lines = [];
+      lines.push(`📋 *REPORTE DE ASISTENCIA - FLOTA DE CONDUCTORES*`);
+      lines.push(`📅 Mes: ${monthName} | ${currentWeek.label}`);
+      lines.push(`--------------------------------------------------`);
+
+      state.drivers.forEach((drv) => {
+        lines.push(`🚛 *${drv.name}* (C.I: ${drv.cedula})`);
+        let totalHrs = 0;
+        currentWeek.days.forEach((dateISO, idx) => {
+          const rec = state.attendanceMap[`${drv.id}_${dateISO}`];
+          const cIn = rec?.checkIn || '--:--';
+          const cOut = rec?.checkOut || '--:--';
+          const hrs = calculateWorkedHours(rec?.checkIn, rec?.checkOut);
+          totalHrs += hrs;
+          lines.push(`   • ${dayNames[idx]} (${formatShortDate(dateISO)}): Llegada ${cIn} | Salida ${cOut}`);
+        });
+        lines.push(`   ⏱ Total horas semana: ${totalHrs.toFixed(1)} hrs`);
+        lines.push(``);
+      });
+
+      return lines.join('\n');
+    }
+
+    window.exportCSV = (scope) => {
+      const weeksToExport = scope === 'month'
+        ? state.monthWeeks
+        : [state.monthWeeks[state.selectedWeekIndex]];
+
+      const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+      // BOM UTF-8 para que Excel abra acentos y la letra Ñ perfectamente
+      let csvContent = '\uFEFF';
+      csvContent += 'Mes,Semana,Nombre y Apellido,Cedula,Dia,Fecha,Hora de Llegada,Hora de Salida,Horas Trabajadas\n';
+
+      weeksToExport.forEach((wk) => {
+        if (!wk) return;
+        state.drivers.forEach((drv) => {
+          wk.days.forEach((dateISO, dIdx) => {
+            const rec = state.attendanceMap[`${drv.id}_${dateISO}`];
+            const cIn = rec?.checkIn || 'Sin registro';
+            const cOut = rec?.checkOut || 'Sin registro';
+            const hrs = calculateWorkedHours(rec?.checkIn, rec?.checkOut);
+            const row = [
+              state.selectedMonth,
+              `"Semana ${wk.weekNumber}"`,
+              `"${drv.name}"`,
+              `"${drv.cedula}"`,
+              dayNames[dIdx],
+              formatDisplayDate(dateISO),
+              cIn,
+              cOut,
+              hrs > 0 ? hrs.toFixed(2) : '0'
+            ];
+            csvContent += row.join(',') + '\n';
+          });
+        });
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const fileSuffix = scope === 'month'
+        ? `${state.selectedMonth}_Mes_Completo`
+        : `${state.selectedMonth}_Semana_${state.selectedWeekIndex + 1}`;
+      a.href = url;
+      a.download = `Reporte_Asistencia_Conductores_${fileSuffix}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Archivo Excel/CSV descargado correctamente.', 'success');
+    };
+
+    window.sendWhatsAppReport = () => {
+      const text = buildWeeklyPlainTextReport();
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    };
+
+    window.sendEmailReport = () => {
+      const currentWeek = state.monthWeeks[state.selectedWeekIndex];
+      const subject = `Reporte Asistencia Conductores - ${state.selectedMonth} - Semana ${currentWeek ? currentWeek.weekNumber : ''}`;
+      const body = buildWeeklyPlainTextReport().replace(/\*/g, '');
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+
+    window.copyReportText = () => {
+      const text = buildWeeklyPlainTextReport().replace(/\*/g, '');
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Reporte copiado al portapapeles.', 'success');
+    };
+
+    // -------------------------------------------------------------------------
+    // 8. NAVEGACIÓN ENTRE ROLES Y FILTROS DE FECHA
+    // -------------------------------------------------------------------------
+    function activateManagerViewUI() {
+      state.role = 'manager';
+      const viewDriver = document.getElementById('view-driver');
+      const viewManager = document.getElementById('view-manager');
+      const tabDriver = document.getElementById('tab-driver');
+      const tabManager = document.getElementById('tab-manager');
+      const lockIcon = document.getElementById('tab-manager-icon');
+
+      viewDriver.classList.add('hidden');
+      viewManager.classList.remove('hidden');
+      tabManager.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all bg-slate-900 text-white shadow';
+      tabDriver.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
+      renderAll();
+    }
+
+    window.switchRole = (role) => {
+      const viewDriver = document.getElementById('view-driver');
+      const viewManager = document.getElementById('view-manager');
+      const tabDriver = document.getElementById('tab-driver');
+      const tabManager = document.getElementById('tab-manager');
+      const lockIcon = document.getElementById('tab-manager-icon');
+
+      if (role === 'driver') {
+        state.role = 'driver';
+        viewDriver.classList.remove('hidden');
+        viewManager.classList.add('hidden');
+        tabDriver.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all bg-[#F36F11] text-white shadow-md shadow-[#F36F11]/25';
+        tabManager.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        if (lockIcon) lockIcon.setAttribute('data-lucide', state.isManagerUnlocked ? 'unlock' : 'lock');
+        renderAll();
+      } else {
+        // Si el Jefe de Logística aún no ha ingresado su PIN, mostrar modal de bloqueo
+        if (!state.isManagerUnlocked) {
+          document.getElementById('manager-pin-input').value = '';
+          document.getElementById('manager-pin-error').classList.add('hidden');
+          const modal = document.getElementById('modal-manager-login');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          if (window.lucide) window.lucide.createIcons();
+          setTimeout(() => document.getElementById('manager-pin-input').focus(), 100);
+          return;
+        }
+        activateManagerViewUI();
+      }
+    };
+
+    window.onFilterChange = () => {
+      const monthInput = document.getElementById('filter-month').value;
+      const weekSelect = document.getElementById('filter-week');
+
+      if (monthInput !== state.selectedMonth) {
+        state.selectedMonth = monthInput;
+        state.monthWeeks = getWorkWeeksForMonth(state.selectedMonth);
+        state.selectedWeekIndex = 0;
+        populateWeekSelector();
+      } else {
+        state.selectedWeekIndex = parseInt(weekSelect.value, 10) || 0;
+      }
+      renderManagerView();
+    };
+
+    function populateWeekSelector() {
+      const weekSelect = document.getElementById('filter-week');
+      weekSelect.innerHTML = state.monthWeeks.map((wk, idx) => `
+        <option value="${idx}" ${idx === state.selectedWeekIndex ? 'selected' : ''}>${wk.label}</option>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. RENDERIZADO DE INTERFAZ (CONDUCTOR Y JEFE DE LOGÍSTICA)
+    // -------------------------------------------------------------------------
+    function renderDriverView() {
+      const cardsGrid = document.getElementById('driver-cards-grid');
+      cardsGrid.innerHTML = state.drivers.map((drv) => {
+        const isSelected = drv.id === state.selectedDriverId;
+        const hasPin = Boolean(drv.pin);
+        const isUnlocked = Boolean(state.unlockedDriverIds[drv.id]);
+
+        return `
+          <button type="button" onclick="selectDriver('${drv.id}')" class="text-left p-3.5 rounded-xl border-2 transition-all flex items-center gap-3 ${
+            isSelected
+              ? 'border-[#F36F11] bg-[#fff4ec] shadow-sm'
+              : 'border-slate-200 hover:border-slate-300 bg-white'
+          }">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm shrink-0 ${
+              isSelected ? 'bg-[#F36F11] text-white' : 'bg-slate-200 text-slate-700'
+            }">
+              <i data-lucide="truck" class="w-5 h-5 ${isSelected ? 'text-white' : 'text-[#F36F11]'}"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <p class="font-bold text-sm text-slate-900 truncate">${drv.name}</p>
+                ${hasPin ? `<i data-lucide="${isUnlocked ? 'unlock' : 'lock'}" class="w-3.5 h-3.5 ${isUnlocked ? 'text-emerald-600' : 'text-amber-500'} shrink-0"></i>` : ''}
+              </div>
+              <p class="text-xs text-slate-500 truncate">C.I: ${drv.cedula}</p>
+            </div>
+            ${isSelected ? '<i data-lucide="check-circle-2" class="w-5 h-5 text-[#F36F11] shrink-0"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const selectedDriver = state.drivers.find(d => d.id === state.selectedDriverId) || state.drivers[0];
+      if (!selectedDriver) return;
+
+      const hasPin = Boolean(selectedDriver.pin);
+      const isLocked = hasPin && !state.unlockedDriverIds[selectedDriver.id];
+
+      // Actualizar botones superiores de gestión de PIN del conductor
+      const pinBtnLabel = document.getElementById('driver-pin-btn-label');
+      const lockSessionBtn = document.getElementById('btn-lock-driver-session');
+      if (pinBtnLabel) {
+        pinBtnLabel.textContent = hasPin ? 'Cambiar mi PIN' : 'Configurar mi PIN';
+      }
+      if (lockSessionBtn) {
+        if (hasPin && !isLocked) {
+          lockSessionBtn.classList.remove('hidden');
+        } else {
+          lockSessionBtn.classList.add('hidden');
+        }
+      }
+
+      // Mostrar pantalla de bloqueo o contenido de marcaje según estado del PIN
+      const lockOverlay = document.getElementById('driver-lock-overlay');
+      const unlockedContent = document.getElementById('driver-unlocked-content');
+      if (isLocked) {
+        lockOverlay.classList.remove('hidden');
+        unlockedContent.classList.add('hidden');
+        document.getElementById('driver-lock-subtitle').textContent =
+          `Ingresa el PIN de 4 dígitos de ${selectedDriver.name} para registrar llegada o salida.`;
+      } else {
+        lockOverlay.classList.add('hidden');
+        unlockedContent.classList.remove('hidden');
+      }
+
+      document.getElementById('selected-driver-title').textContent = selectedDriver.name;
+      document.getElementById('selected-driver-cedula').textContent = `Cédula: ${selectedDriver.cedula}`;
+
+      const todayISO = toISODate(new Date());
+      const todayRec = state.attendanceMap[`${selectedDriver.id}_${todayISO}`];
+
+      const inEl = document.getElementById('driver-today-in');
+      const outEl = document.getElementById('driver-today-out');
+      const statusBadge = document.getElementById('today-status-badge');
+
+      inEl.textContent = todayRec?.checkIn || '--:--';
+      outEl.textContent = todayRec?.checkOut || '--:--';
+
+      if (todayRec?.checkIn && todayRec?.checkOut) {
+        statusBadge.textContent = 'Jornada Completada';
+        statusBadge.className = 'self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else if (todayRec?.checkIn) {
+        statusBadge.textContent = 'En Turno Activo';
+        statusBadge.className = 'self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-100 text-blue-800';
+      } else {
+        statusBadge.textContent = 'Pendiente de Llegada';
+        statusBadge.className = 'self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+      }
+
+      // Historial semanal del conductor (semana actual del calendario)
+      const currentMonthWeeks = getWorkWeeksForMonth(todayISO.slice(0, 7));
+      const activeWeek = currentMonthWeeks.find(w => w.days.includes(todayISO)) || currentMonthWeeks[0];
+      const historyContainer = document.getElementById('driver-weekly-history');
+      const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+
+      if (activeWeek) {
+        document.getElementById('driver-week-label').textContent = `Semana ${activeWeek.weekNumber}`;
+        historyContainer.innerHTML = activeWeek.days.map((dISO, idx) => {
+          const rec = state.attendanceMap[`${selectedDriver.id}_${dISO}`];
+          const isToday = dISO === todayISO;
+          return `
+            <div class="py-3 flex items-center justify-between text-sm ${isToday ? 'bg-blue-50/60 -mx-2 px-2 rounded-lg' : ''}">
+              <div>
+                <span class="font-bold text-slate-800">${dayNames[idx]}</span>
+                <span class="text-xs text-slate-500 ml-1.5">${formatDisplayDate(dISO)}</span>
+                ${isToday ? '<span class="ml-2 text-[10px] font-bold uppercase bg-blue-600 text-white px-1.5 py-0.5 rounded">Hoy</span>' : ''}
+              </div>
+              <div class="flex items-center gap-3 text-xs sm:text-sm font-semibold">
+                <span class="text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">In: ${rec?.checkIn || '--:--'}</span>
+                <span class="text-blue-700 bg-blue-50 px-2 py-1 rounded-md">Out: ${rec?.checkOut || '--:--'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderManagerView() {
+      const currentWeek = state.monthWeeks[state.selectedWeekIndex];
+      if (!currentWeek) return;
+
+      const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+      document.getElementById('table-week-heading').textContent = `Detalle ${currentWeek.label}`;
+
+      // Actualizar cabeceras con Día + Fecha exacta
+      currentWeek.days.forEach((dateISO, idx) => {
+        const th = document.getElementById(`th-day-${idx}`);
+        if (th) {
+          th.innerHTML = `
+            <div class="font-bold text-white">${dayNames[idx]}</div>
+            <div class="text-[11px] font-normal text-blue-300 mt-0.5">${formatDisplayDate(dateISO)}</div>
+          `;
+        }
+      });
+
+      let totalCheckins = 0;
+      let totalCheckouts = 0;
+      let totalFleetHours = 0;
+
+      const tbody = document.getElementById('manager-table-body');
+      tbody.innerHTML = state.drivers.map((drv) => {
+        let driverWeekHours = 0;
+
+        const dayCells = currentWeek.days.map((dateISO) => {
+          const rec = state.attendanceMap[`${drv.id}_${dateISO}`];
+          const cIn = rec?.checkIn || '';
+          const cOut = rec?.checkOut || '';
+          if (cIn) totalCheckins++;
+          if (cOut) totalCheckouts++;
+          const hrs = calculateWorkedHours(cIn, cOut);
+          driverWeekHours += hrs;
+
+          return `
+            <td onclick="openEditEntryModal('${drv.id}', '${dateISO}')" title="Clic para editar horario" class="py-3 px-2.5 border-r border-slate-200 align-top cursor-pointer hover:bg-blue-50/70 transition group">
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between bg-emerald-50/80 border border-emerald-200/70 px-2 py-1 rounded-md">
+                  <span class="text-emerald-800 font-medium">Llegada:</span>
+                  <span class="font-extrabold ${cIn ? 'text-emerald-700' : 'text-slate-400'}">${cIn || '--:--'}</span>
+                </div>
+                <div class="flex items-center justify-between bg-blue-50/80 border border-blue-200/70 px-2 py-1 rounded-md">
+                  <span class="text-blue-800 font-medium">Salida:</span>
+                  <span class="font-extrabold ${cOut ? 'text-blue-700' : 'text-slate-400'}">${cOut || '--:--'}</span>
+                </div>
+              </div>
+            </td>
+          `;
+        }).join('');
+
+        totalFleetHours += driverWeekHours;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 sticky left-0 bg-white z-10 border-r border-slate-200">
+              <div class="font-bold text-slate-900">${drv.name}</div>
+              <div class="text-xs text-slate-500 font-medium mt-0.5">C.I: ${drv.cedula}</div>
+            </td>
+            ${dayCells}
+            <td class="py-3.5 px-3 text-center font-extrabold text-slate-800 bg-slate-50">
+              ${driverWeekHours.toFixed(1)} h
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Actualizar tarjetas KPI
+      document.getElementById('stat-drivers').textContent = state.drivers.length;
+      document.getElementById('stat-checkins').textContent = `${totalCheckins} / ${state.drivers.length * 5}`;
+      document.getElementById('stat-checkouts').textContent = totalCheckouts;
+      document.getElementById('stat-hours').textContent = `${totalFleetHours.toFixed(1)} h`;
+
+      // Actualizar vista previa de reporte texto
+      document.getElementById('report-preview-box').textContent = buildWeeklyPlainTextReport();
+    }
+
+    function renderAll() {
+      renderDriverView();
+      renderManagerView();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. RELOJ EN VIVO Y TOASTS
+    // -------------------------------------------------------------------------
+    function startLiveClock() {
+      const update = () => {
+        const now = new Date();
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('live-date').textContent = now.toLocaleDateString('es-ES', dateOptions);
+        document.getElementById('live-clock').textContent = now.toLocaleTimeString('es-ES', { hour12: false });
+
+        const todayISO = toISODate(now);
+        const weeks = getWorkWeeksForMonth(todayISO.slice(0, 7));
+        const activeWk = weeks.find(w => w.days.includes(todayISO));
+        document.getElementById('live-week-badge').textContent = activeWk
+          ? activeWk.label
+          : `Mes ${todayISO.slice(0, 7)}`;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-slate-900 border-emerald-500 text-white'
+        : type === 'error'
+          ? 'bg-rose-900 border-rose-500 text-white'
+          : 'bg-slate-800 border-blue-500 text-white';
+
+      toast.className = `pointer-events-auto border-l-4 ${bgClass} px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center justify-between gap-3 transition-all`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. ARRANQUE INICIAL
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      state.selectedMonth = currentYM;
+      document.getElementById('filter-month').value = currentYM;
+
+      state.monthWeeks = getWorkWeeksForMonth(currentYM);
+      const todayISO = toISODate(now);
+      const currentWeekIdx = state.monthWeeks.findIndex(w => w.days.includes(todayISO));
+      state.selectedWeekIndex = currentWeekIdx >= 0 ? currentWeekIdx : 0;
+
+      populateWeekSelector();
+      startLiveClock();
+      renderAll();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
